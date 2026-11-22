@@ -28,6 +28,7 @@ back:'<path d="M9 6l6 6-6 6"/>',
 tag:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
 download:'<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/>',
 x:'<path d="M6 6l12 12M18 6L6 18"/>',
+trend:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
 send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>'};
 const svg=(n,s=20,w=1.8)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>';
 const ic=(n,s=20)=>{const e=document.createElement('span');e.className='i';e.innerHTML=svg(n,s);return e};

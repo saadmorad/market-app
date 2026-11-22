@@ -63,10 +63,11 @@ function clean(b) {
     const common = { n, c: str(p.c, 40), d: str(p.d, 400), a: !!p.a, i: img(p.i), o: num(p.o), b: BADGES.includes(p.b) ? p.b : '' };
     const pp = num(p.p);
     const ww = num(p.w);
-    const retail = (id) => ({ id: uniqueId(id), k: 'r', ...common, p: pp, u: str(p.u, 14) || 'قطعة', w: 0, pp: 0, wu: 'كرتونة', wm: 1 });
+    const retail = (id) => ({ id: uniqueId(id), k: 'r', ...common, p: pp, u: str(p.u, 14) || 'قطعة', w: 0, pp: 0, wu: 'كرتونة', wm: 1, st: 1 });
     const whole = (id) => ({
       id: uniqueId(id), k: 'w', ...common, p: 0, u: 'قطعة',
       w: ww, pp: num(p.pp), wu: str(p.wu, 14) || 'كرتونة', wm: 1,
+      st: [0.25, 0.5, 1].includes(Number(p.st)) ? Number(p.st) : 1,
     });
     if (p.k === 'w') products.push(whole(p.id));
     else if (p.k === 'r') products.push(retail(p.id));
@@ -97,6 +98,7 @@ function clean(b) {
     zones: zones.length ? zones : [{ n: 'البلد', f: 10 }],
     notice: str(b.notice, 200),
     hours: str(b.hours, 80),
+    cutoff: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(b.cutoff || '')) ? String(b.cutoff) : '',
     theme: Math.min(5, Math.floor(num(b.theme))),
     cats,
     units,
@@ -159,6 +161,31 @@ function tooMany(ip) {
 setInterval(() => attempts.clear(), 60 * 60 * 1000).unref();
 
 // ---------- السيرفر ----------
+// ---------- إحصائيات حقيقية: كام مرة اتطلب كل منتج (بتظهر للعميل كـ "اتطلب X مرة الأسبوع ده") ----------
+const STATS_FILE = path.join(DATA_DIR, 'stats.json');
+let stats = { days: {} };
+try {
+  stats = JSON.parse(fs.readFileSync(STATS_FILE, 'utf8'));
+  if (!stats || typeof stats.days !== 'object') stats = { days: {} };
+} catch (e) {}
+function saveStats() {
+  const tmp = STATS_FILE + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(stats));
+  fs.renameSync(tmp, STATS_FILE);
+}
+function popular() {
+  const from = Date.now() - 8 * 24 * 60 * 60 * 1000;
+  const out = {};
+  for (const [day, m] of Object.entries(stats.days)) {
+    if (new Date(day).getTime() < from) continue;
+    for (const [id, n] of Object.entries(m)) out[id] = (out[id] || 0) + n;
+  }
+  for (const id of Object.keys(out)) if (out[id] < 3) delete out[id]; // بنعرض بس الأرقام اللي لها معنى
+  return out;
+}
+const trackHits = new Map(); // حد أقصى 6 طلبات في الساعة لكل جهاز عشان محدش يزوّد الأرقام
+setInterval(() => trackHits.clear(), 60 * 60 * 1000).unref();
+
 const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
@@ -177,7 +204,22 @@ app.get('/health', (req, res) => res.send('ok'));
 // بيانات المتجر (عامة)
 app.get('/api/store', (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json(store);
+  res.json({ ...store, stats: popular() });
+});
+
+app.post('/api/track', express.json({ limit: '5kb' }), (req, res) => {
+  const n = (trackHits.get(req.ip) || 0) + 1;
+  trackHits.set(req.ip, n);
+  if (n <= 6) {
+    const ids = [...new Set((Array.isArray(req.body && req.body.ids) ? req.body.ids : []).map(String))].slice(0, 40);
+    const known = new Set(store.products.map((p) => p.id));
+    const day = new Date().toISOString().slice(0, 10);
+    const today = stats.days[day] || (stats.days[day] = {});
+    ids.forEach((id) => { if (known.has(id)) today[id] = (today[id] || 0) + 1; });
+    for (const d of Object.keys(stats.days)) if (new Date(d).getTime() < Date.now() - 30 * 24 * 60 * 60 * 1000) delete stats.days[d];
+    saveStats();
+  }
+  res.json({ ok: true });
 });
 
 app.post('/api/admin/login', express.json({ limit: '10kb' }), (req, res) => {

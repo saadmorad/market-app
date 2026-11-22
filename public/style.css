@@ -143,3 +143,9 @@ label{display:block;font-size:13px;color:var(--mu);margin:0 2px 5px;font-weight:
 .sheet .big .old{color:var(--mu);text-decoration:line-through;font-size:16px;font-weight:600;margin-inline-start:10px}
 .sheet .dsc2{background:#e5322d;color:#fff;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:800;margin-inline-start:10px;vertical-align:middle}
 .sheet .tag.hot{background:color-mix(in srgb,var(--ac) 30%,var(--card));color:var(--tx)}
+
+.sp{display:flex;align-items:center;gap:5px;color:var(--pr);font-size:12px;font-weight:800;margin-top:6px}
+.qch{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 18px 0}
+.qch small{color:var(--mu);font-weight:700}
+.qch .chip{min-width:44px;text-align:center;padding:6px 12px}
+.sum.lo{display:flex;align-items:center;justify-content:space-between;gap:10px}
