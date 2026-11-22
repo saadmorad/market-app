@@ -149,3 +149,13 @@ label{display:block;font-size:13px;color:var(--mu);margin:0 2px 5px;font-weight:
 .qch small{color:var(--mu);font-weight:700}
 .qch .chip{min-width:44px;text-align:center;padding:6px 12px}
 .sum.lo{display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+.qrow small{display:block;color:var(--mu);font-size:11px;font-weight:700;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qbs{display:flex;gap:6px}
+.qb{flex:1;border:none;border-radius:12px;padding:9px 0;background:linear-gradient(135deg,var(--pr2),var(--pr));color:var(--on);font-weight:800;font-size:16px;box-shadow:0 5px 12px color-mix(in srgb,var(--pr) 28%,transparent)}
+
+.svcs{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:6px 2px 14px}
+.svc{flex:0 0 100px;display:flex;flex-direction:column;align-items:center;gap:9px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px 8px;font-weight:800;font-size:13px;color:var(--tx);box-shadow:var(--sh);line-height:1.4;text-align:center}
+.svi{width:50px;height:50px;border-radius:16px;background:linear-gradient(135deg,var(--pr2),var(--pr));color:#fff;display:inline-flex;align-items:center;justify-content:center}
+.qline{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.qline input{margin:0;flex:1}

@@ -38,6 +38,13 @@ function cleanList(arr, def, used) {
   used.forEach((x) => { if (x && !l.includes(x)) l.push(x); });
   return [...new Set(l)].slice(0, 50);
 }
+const SERVICE_ICONS = ['pill', 'food', 'cake', 'bag', 'leaf', 'star'];
+const DEFAULT_SERVICES = [
+  { id: 's1', n: 'صيدلية', ic: 'pill', h: 'اكتب اسم الدواء (الاسم التجاري) والكمية', note: 'الأدوية اللي بتحتاج روشتة لازم تبعت صورة الروشتة على واتساب بعد الإرسال. مفيش استشارة طبية، اسأل الصيدلي أو الدكتور.', fee: 0, a: true },
+  { id: 's2', n: 'مطعم', ic: 'food', h: 'اكتب اسم الأكلة والحجم', note: 'اكتب اسم المطعم لو عايز من مكان معين.', fee: 0, a: true },
+  { id: 's3', n: 'حلويات ومخبوزات', ic: 'cake', h: 'اكتب اسم الحلو أو المخبوزات والكمية', note: '', fee: 0, a: true },
+  { id: 's4', n: 'أي حاجة تانية', ic: 'star', h: 'اكتب اللي محتاجه بالتفصيل', note: '', fee: 0, a: true },
+];
 function clean(b) {
   b = b && typeof b === 'object' ? b : {};
   const zones = (Array.isArray(b.zones) ? b.zones : [])
@@ -63,11 +70,11 @@ function clean(b) {
     const common = { n, c: str(p.c, 40), d: str(p.d, 400), a: !!p.a, i: img(p.i), o: num(p.o), b: BADGES.includes(p.b) ? p.b : '' };
     const pp = num(p.p);
     const ww = num(p.w);
-    const retail = (id) => ({ id: uniqueId(id), k: 'r', ...common, p: pp, u: str(p.u, 14) || 'قطعة', w: 0, pp: 0, wu: 'كرتونة', wm: 1, st: 1 });
+    const retail = (id) => ({ id: uniqueId(id), k: 'r', ...common, p: pp, u: str(p.u, 14) || 'قطعة', w: 0, pp: 0, wu: 'كرتونة', wm: 1, ps: 1 });
     const whole = (id) => ({
       id: uniqueId(id), k: 'w', ...common, p: 0, u: 'قطعة',
       w: ww, pp: num(p.pp), wu: str(p.wu, 14) || 'كرتونة', wm: 1,
-      st: [0.25, 0.5, 1].includes(Number(p.st)) ? Number(p.st) : 1,
+      ps: [0.25, 0.5, 1].includes(Number(p.ps)) ? Number(p.ps) : 0.25,
     });
     if (p.k === 'w') products.push(whole(p.id));
     else if (p.k === 'r') products.push(retail(p.id));
@@ -86,6 +93,18 @@ function clean(b) {
   });
   cats = [...new Set(cats)].slice(0, 100);
 
+  const svcSeen = new Set();
+  const services = (Array.isArray(b.services) ? b.services : DEFAULT_SERVICES)
+    .slice(0, 30)
+    .map((s) => {
+      s = s || {};
+      let id = str(s.id, 20).replace(/[^\w-]/g, '');
+      while (!id || svcSeen.has(id)) id = 's' + crypto.randomBytes(3).toString('hex');
+      svcSeen.add(id);
+      return { id, n: str(s.n, 40), ic: SERVICE_ICONS.includes(s.ic) ? s.ic : 'star', h: str(s.h, 120), note: str(s.note, 300), fee: num(s.fee), a: s.a !== false };
+    })
+    .filter((s) => s.n);
+
   const units = cleanList(b.units, DEFAULT_UNITS, products.filter((p) => p.k === 'r').map((p) => p.u));
   const wunits = cleanList(b.wunits, DEFAULT_WUNITS, products.filter((p) => p.k === 'w').map((p) => p.wu));
 
@@ -101,6 +120,7 @@ function clean(b) {
     cutoff: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(b.cutoff || '')) ? String(b.cutoff) : '',
     theme: Math.min(5, Math.floor(num(b.theme))),
     cats,
+    services,
     units,
     wunits,
     products,

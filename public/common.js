@@ -29,6 +29,12 @@ tag:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 
 download:'<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/>',
 x:'<path d="M6 6l12 12M18 6L6 18"/>',
 trend:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+pill:'<path d="M10.5 20.5a5 5 0 0 1-7-7l9-9a5 5 0 0 1 7 7l-9 9z"/><path d="M8.5 8.5l7 7"/>',
+food:'<path d="M6 3v7a3 3 0 0 0 6 0V3M9 3v18"/><path d="M17 21V3c-2.2 1.2-3.5 4.2-3.5 8H17"/>',
+cake:'<path d="M4 20h16v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6z"/><path d="M4 16c2 1.5 4 1.5 6 0s4-1.5 6 0 3 .8 4 0"/><path d="M12 12V8"/><path d="M12 5.2v.01"/>',
+bag:'<path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+leaf:'<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c2-5 5-8 9-10"/>',
+star:'<path d="M12 3l2.2 5.6L20 11l-5.8 2.4L12 19l-2.2-5.6L4 11l5.8-2.4L12 3z"/>',
 send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>'};
 const svg=(n,s=20,w=1.8)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>';
 const ic=(n,s=20)=>{const e=document.createElement('span');e.className='i';e.innerHTML=svg(n,s);return e};

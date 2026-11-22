@@ -1,7 +1,7 @@
 const app=document.getElementById('app');
 let atab='r';
 const uid=()=>'p'+Date.now().toString(36)+Math.floor(Math.random()*1000);
-const newProd=(k,extra={})=>({id:uid(),k,n:'',p:0,c:'',u:'كيلو',a:true,i:'',w:0,pp:0,d:'',o:0,b:'',wu:'كرتونة',wm:1,st:k==='w'?0.5:1,...extra});
+const newProd=(k,extra={})=>({id:uid(),k,n:'',p:0,c:'',u:'كيلو',a:true,i:'',w:0,pp:0,d:'',o:0,b:'',wu:'كرتونة',wm:1,ps:k==='w'?0.25:1,...extra});
 function shrink(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const s=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.82)};im.onerror=rej;im.src=u})}
 
 async function api(path,opt={}){
@@ -70,7 +70,7 @@ function login(msg=''){
     const pw=document.getElementById('pw').value;
     try{
       await api('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})});
-      D=await api('/api/store',{cache:'no-store'});D.__in=true;D.cats=D.cats||[];D.units=D.units||[];D.wunits=D.wunits||[];applyTheme();render();
+      D=await api('/api/store',{cache:'no-store'});D.__in=true;D.cats=D.cats||[];D.units=D.units||[];D.wunits=D.wunits||[];D.services=D.services||[];applyTheme();render();
     }catch(e){
       document.getElementById('err').textContent=e.status===429?'محاولات كتير. استنى شوية وجرّب تاني.':'كلمة السر غلط';
     }
@@ -157,7 +157,7 @@ function prodRow(p){
   const badgeSel=h('select',{on:{change(e){p.b=e.target.value}}},[['','بدون علامة'],['hot','علامة: الأكثر طلبًا'],['new','علامة: جديد'],['offer','علامة: عرض']].map(([v,l])=>h('option',{value:v,textContent:l,selected:v===(p.b||'')})));
   const mid=h('div',{cls:'r'},oldIn,badgeSel);
   const wu0=p.wu||'كرتونة';
-  const stepSel=h('select',{on:{change(e){p.st=Number(e.target.value)}}},[[1,'العميل يطلب '+wu0+' كاملة بس'],[0.5,'العميل يقدر يطلب نص '+wu0],[0.25,'العميل يقدر يطلب ربع '+wu0+' (وربع ونص وتلات تربع)']].map(([v,l])=>h('option',{value:v,textContent:l,selected:v===(p.st||1)})));
+  const stepSel=h('select',{on:{change(e){p.ps=Number(e.target.value)}}},[[1,'العميل يطلب '+wu0+' كاملة بس'],[0.5,'العميل يقدر يطلب نص '+wu0],[0.25,'العميل يقدر يطلب ربع '+wu0+' (وربع ونص وتلات تربع)']].map(([v,l])=>h('option',{value:v,textContent:l,selected:v===(p.ps||0.25)})));
   const descIn=h('textarea',{value:p.d||'',placeholder:'وصف المنتج وتفاصيله (اختياري) - بيظهر للعميل لما يضغط على المنتج',rows:2,on:{input(e){p.d=e.target.value}}});
   const nameIn=h('input',{value:p.n,placeholder:wh?'اسم منتج الجملة':'اسم المنتج',on:{input(e){p.n=e.target.value}}});
   const fields=wh?[
@@ -186,6 +186,27 @@ function prodRow(p){
       h('button',{cls:'del',on:{click(){D.products=D.products.filter(x=>x!==p);render()}}},ic('trash',17),'حذف'))));
 }
 
+// ---------- خدمات "اطلب أي حاجة" (صيدلية، مطعم...) ----------
+const SVC_ICONS=[['pill','صيدلية'],['food','مطعم'],['cake','حلويات'],['bag','بقالة'],['leaf','خضار'],['star','أي حاجة']];
+function servicesCard(){
+  const box=h('div');
+  D.services.forEach((s,i)=>{
+    box.append(h('div',{cls:'sum'},
+      h('div',{style:'display:flex;gap:8px;align-items:center;margin-bottom:8px'},
+        h('span',{cls:'svi',style:'width:40px;height:40px;border-radius:12px;flex:none'},ic(s.ic,22)),
+        h('select',{style:'width:auto;margin:0',on:{change(e){s.ic=e.target.value;render()}}},SVC_ICONS.map(([v,l])=>h('option',{value:v,textContent:l,selected:v===s.ic}))),
+        h('input',{value:s.n,placeholder:'اسم الخدمة (مثلًا: صيدلية)',style:'margin:0;flex:1',on:{input(e){s.n=e.target.value}}})),
+      h('input',{value:s.h||'',placeholder:'تلميح للعميل (مثلًا: اكتب اسم الدواء والكمية)',on:{input(e){s.h=e.target.value}}}),
+      h('textarea',{value:s.note||'',rows:2,placeholder:'تنبيه يظهر للعميل (اختياري)',on:{input(e){s.note=e.target.value}}}),
+      h('input',{value:s.fee||'',type:'number',step:'any',inputMode:'decimal',placeholder:'رسوم الخدمة بالجنيه (اختياري، بتتضاف على التوصيل)',on:{input(e){s.fee=Number(e.target.value)}}}),
+      h('div',{cls:'fl'},
+        h('label',{style:'margin:0;display:flex;gap:6px;align-items:center;color:inherit'},h('input',{type:'checkbox',checked:s.a!==false,style:'width:auto;margin:0',on:{change(e){s.a=e.target.checked}}}),'ظاهرة للعملاء'),
+        h('button',{cls:'del',on:{click(){if(!confirm('حذف الخدمة "'+(s.n||'')+'"؟'))return;D.services.splice(i,1);render()}}},ic('trash',17),'حذف'))));
+  });
+  box.append(h('button',{cls:'btn c sec',style:'margin-bottom:14px',on:{click(){D.services.push({id:uid(),n:'',ic:'star',h:'',note:'',fee:0,a:true});render()}}},ic('plus',18),'إضافة خدمة'));
+  return box;
+}
+
 // ---------- لوحة التحكم ----------
 function admin(){
   app.append(h('div',{cls:'top'},h('a',{cls:'ib',href:'/',style:'text-decoration:none;color:var(--tx)'},ic('back')),h('h2',{textContent:'لوحة التحكم'}),h('button',{cls:'chip',textContent:'تسجيل خروج',on:{click:logout}})));
@@ -208,6 +229,8 @@ function admin(){
 
   app.append(h('label',{textContent:'أقسام المنتجات (مثلًا: مشروبات، عصائر، ألبان)'}));
   app.append(catsCard());
+  app.append(h('label',{textContent:'خدمات "اطلب أي حاجة" (صيدلية، مطعم، حلويات...) - العميل بيكتب اللي عايزه وانت توصّله'}));
+  app.append(servicesCard());
 
   const cnt=k=>D.products.filter(p=>p.k===k).length;
   app.append(h('div',{cls:'seg'},[['منتجات القطاعي','r'],['منتجات الجملة','w']].map(([l,v])=>h('button',{cls:'sg'+(atab===v?' on':''),textContent:l+' ('+cnt(v)+')',on:{click(){atab=v;render()}}}))));
@@ -235,7 +258,7 @@ async function save(){
   const body=JSON.parse(JSON.stringify(D));delete body.__in;
   try{
     D=await api('/api/admin/store',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    D.__in=true;D.cats=D.cats||[];D.units=D.units||[];D.wunits=D.wunits||[];applyTheme();render();toast('تم الحفظ');
+    D.__in=true;D.cats=D.cats||[];D.units=D.units||[];D.wunits=D.wunits||[];D.services=D.services||[];applyTheme();render();toast('تم الحفظ');
   }catch(e){
     if(e.status===401){alert('انتهت الجلسة. سجّل الدخول من جديد.');D.__in=false;render()}
     else alert('تعذر الحفظ. جرّب تاني.');
@@ -243,8 +266,8 @@ async function save(){
 }
 
 (async()=>{
-  try{D=await api('/api/store',{cache:'no-store'})}catch(e){D={name:'الماركت',zones:[],products:[],cats:[],theme:0}}
-  D.notice=D.notice||'';D.hours=D.hours||'';D.theme=D.theme||0;D.cats=D.cats||[];D.units=D.units||[];D.wunits=D.wunits||[];applyTheme();
+  try{D=await api('/api/store',{cache:'no-store'})}catch(e){D={name:'الماركت',zones:[],products:[],cats:[],services:[],theme:0}}
+  D.notice=D.notice||'';D.hours=D.hours||'';D.theme=D.theme||0;D.cats=D.cats||[];D.units=D.units||[];D.wunits=D.wunits||[];D.services=D.services||[];applyTheme();
   try{await api('/api/admin/me');D.__in=true}catch(e){}
   render();
 })();
